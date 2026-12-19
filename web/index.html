@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K-means clustering, explained with seals</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23257de0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p class="small-note">This page was designed for a bigger screen. It still works here, but it is nicer on a laptop.</p>
+  <div id="status" role="status">Loading Python...</div>
+
+  <main>
+    <section class="split hero">
+      <div class="stage">
+        <div class="demo" id="demo-intro">
+          <canvas aria-label="A beach with seals lying in groups"></canvas>
+          <p class="hint">Click the sand to add a seal.</p>
+        </div>
+      </div>
+      <div class="text">
+        <h1>How a computer finds groups in data it has never seen</h1>
+        <p class="subtitle">K-means explained using seals</p>
+        <p class="byline">By Thorben Che Koch</p>
+        <p>There is a beach full of seals of different species. They all tend to lie close to their own kind. You are a zookeeper and need to group each species together but no seal is labelled. Here comes k-means clustering!</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="stage">
+        <div class="demo" id="demo-keepers">
+          <canvas aria-label="Seals with zookeepers placed among them"></canvas>
+          <div class="controls">
+            <label>Keepers working today (k) <input type="range" class="k" min="1" max="8" value="3"><output class="k-out">3</output></label>
+            <button data-act="shuffle">Other starting spots</button>
+          </div>
+        </div>
+      </div>
+      <div class="text">
+        <h2><span>1.</span>Meet the keepers</h2>
+        <p>You and your colleagues need to look after one group each. k is the number of keepers working at this beach, optimally one per species. Where a keeper stands is called a <strong>centroid</strong>, the centre of a group. Keepers start next to seals that are far apart, so they are more likely to end up in different groups. This is called <strong>k-means<span class="plus">++</span></strong>, but the starting points are only guesses.</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="stage">
+        <div class="demo" id="demo-assign">
+          <canvas aria-label="Demo of the assign step. Keepers can be dragged."></canvas>
+          <div class="controls">
+            <button data-act="waddle" class="primary">Waddle</button>
+            <button data-act="shuffle">Move the keepers</button>
+          </div>
+          <p class="readout">Inertia <output class="inertia">-</output></p>
+          <p class="hint">You can drag a keeper. Click the sand to add a seal.</p>
+        </div>
+      </div>
+      <div class="text">
+        <h2><span>2.</span>The great waddle</h2>
+        <p>Every seal waddles to the keeper closest to them, because they are lazy. Press Waddle and each seal shows which keeper it has chosen. Drag a keeper around and see how the seals want a different keeper now. This process is called the <strong>assign step</strong>.</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="stage">
+        <div class="demo" id="demo-update">
+          <canvas aria-label="Demo of the update step"></canvas>
+          <div class="controls">
+            <button data-act="walk" class="primary">Walk</button>
+            <button data-act="shuffle">New starting spots</button>
+          </div>
+          <p class="readout">Inertia <output class="inertia">-</output></p>
+        </div>
+      </div>
+      <div class="text">
+        <h2><span>3.</span>The walk</h2>
+        <p>Each keeper walks to the middle of their seals, the mean of them! This is called the <strong>update step</strong> and how far the seals need to waddle describes <strong>inertia</strong>. The more, the worse!</p>
+      </div>
+    </section>
+
+    <section class="full-algorithm">
+      <div class="column">
+        <h2><span>4.</span>Repeat until seals are happy</h2>
+        <p>After each walk, some seals find another keeper that is now closer to them, so they switch. If you repeat this until no seal switches keeper, they are all happy and can just lie around. The algorithm has <strong>converged</strong>! Try it yourself.</p>
+      </div>
+      <div class="lab">
+        <div class="demo" id="demo-full">
+          <canvas aria-label="Demo of the full k-means algorithm"></canvas>
+          <div class="controls">
+            <label>Keepers (k) <input type="range" class="k" min="1" max="8" value="4"><output class="k-out">4</output></label>
+          </div>
+          <div class="controls">
+            <button data-act="step" class="primary">Step</button>
+            <button data-act="run">Run to the end</button>
+            <button data-act="reset">Reset</button>
+            <button data-act="beach">New beach</button>
+          </div>
+          <p class="readout">Iteration <output class="iteration">0</output> Inertia <output class="inertia">-</output></p>
+          <p class="message" aria-live="polite"></p>
+          <p class="hint">Click the sand to add a seal.</p>
+        </div>
+        <div class="original">
+          <p>Here is my own Python code for this, just with dots instead of seals!</p>
+          <pre><code>import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+
+X, _ = make_blobs(1500, centers=6, cluster_std=5, center_box=(0, 70))
+means = X[:6]  # 6 random points to start
+
+for step in range(15):
+    model = KMeans(6, init=means, max_iter=1).fit(X)  # one k-means step
+    means = model.cluster_centers_
+
+    plt.clf()
+    plt.scatter(*X.T, c=model.labels_, s=4, cmap="tab10")
+    plt.scatter(*means.T, c="black", marker="x", s=150)
+    plt.pause(0.7)
+
+plt.show()</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="stage">
+        <div class="demo" id="demo-bad">
+          <canvas aria-label="Demo of a bad start and of k-means++"></canvas>
+          <div class="controls">
+            <button data-act="bad">Bad start</button>
+            <button data-act="plus">k-means++ start</button>
+            <button data-act="step" class="primary">Step</button>
+            <button data-act="run">Run to the end</button>
+          </div>
+          <p class="readout">Iteration <output class="iteration">0</output> Inertia <output class="inertia">-</output></p>
+          <p class="message" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="text">
+        <h2><span>5.</span>When it goes wrong</h2>
+        <p>Press Bad start and then Run to the end. You and your colleague are now sharing one small group, while the third keeper is left with two big groups. The algorithm has converged, but it has converged badly.</p>
+        <p>How can you tell? Measure the waddle of all the seals: that is the inertia. You can see how unhappy the seals are, and comparing the inertia can tell you which start is better.</p>
+        <p>To help with this, try <strong>k-means<span class="plus">++</span></strong> start. It can still get unlucky, but it works more consistently!</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="stage">
+        <div class="demo" id="demo-elbow">
+          <canvas aria-label="The best grouping found for the chosen number of keepers"></canvas>
+          <p class="readout">Keepers <output class="k-out">4</output> Inertia <output class="inertia">-</output></p>
+          <div class="controls"><button data-act="beach">New beach</button></div>
+        </div>
+      </div>
+      <div class="text">
+        <h2><span>6.</span>How many keepers?</h2>
+        <p>When you arrive at the beach you don't know how many species there are, so you try different numbers. The more keepers there are, the lower the inertia is.</p>
+        <p>But the lowest inertia is not the best choice. It is way better to find the point where adding one more keeper barely helps anymore. Finding that bend in the graph is called the <strong>elbow method</strong>!</p>
+        <figure class="chart">
+          <figcaption>Inertia for each number of keepers</figcaption>
+          <svg id="elbow-chart" viewBox="0 0 480 280" role="group" aria-label="Line chart of inertia against the number of keepers"></svg>
+          <details><summary>Show the numbers</summary><table id="elbow-table"></table></details>
+        </figure>
+        <p>Click a point on the graph to see the groups! When a keeper has many faraway seals, that suggests you need another.</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="stage">
+        <div class="demo" id="demo-limits">
+          <canvas aria-label="Two long thin rows of seals that k-means splits badly"></canvas>
+          <div class="controls">
+            <button data-act="run" class="primary">Let the keepers work</button>
+            <button data-act="reset">Start again</button>
+          </div>
+          <p class="message" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="text">
+        <h2><span>7.</span>Where k-means shines</h2>
+        <p>When you want to cut a picture down to 16 colours, find similar seals or find trends among customers, that is where k-means shines!</p>
+        <h3>Where k-means struggles</h3>
+        <p>K-means works best on round groups of similar size. But look at these two long rows! You can easily tell them apart, but k-means cuts both in half. Other methods, such as DBSCAN, can handle them way better. Press Let the keepers work to see for yourself!</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made by Thorben Che Koch.</p>
+    <p><a href="https://github.com/toaster-lab/kmeans-explorable">Source code on GitHub</a></p>
+    <p>Design inspired by the original <a href="https://k-means-explorable.vercel.app/">k-means explorable</a> by Yi Zhe Ang.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -10,8 +10,8 @@ for step in range(15):
     means = model.cluster_centers_
 
     plt.clf()
-    plt.scatter(*X.T, c=model.labels_, s=4, cmap="tab10")
-    plt.scatter(*means.T, c="black", marker="x", s=150)
+    plt.scatter(X[:, 0], X[:, 1], c=model.labels_, s=4, cmap="tab10")
+    plt.scatter(means[:, 0], means[:, 1], c="black", marker="x", s=150)
     plt.pause(0.7)
 
 plt.show()

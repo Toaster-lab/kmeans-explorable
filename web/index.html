@@ -74,7 +74,7 @@
       </div>
       <div class="text">
         <h2><span>3.</span>The walk</h2>
-        <p>Each keeper walks to the middle of their seals, the mean of them! This is called the <strong>update step</strong>. The total distance all seals have to waddle is called <strong>inertia</strong>, and lower is better.</p>
+        <p>Each keeper walks to the middle of their seals, the mean of them! This is called the <strong>update step</strong>. Take each seal's waddle, multiply it by itself, and add them all up. That total is called <strong>inertia</strong>, and lower is better.</p>
       </div>
     </section>
 
@@ -145,7 +145,7 @@ plt.show()</code></pre>
       <div class="text">
         <h2><span>5.</span>When it goes wrong</h2>
         <p>Press Bad start and then Run to the end. You and your colleague are now sharing one small group, while the third keeper is left with two big groups. The algorithm has converged, but it has converged badly.</p>
-        <p>How can you tell? Measure the waddle of all the seals: that is the inertia. You can see how unhappy the seals are, and comparing the inertia can tell you which start is better.</p>
+        <p>How can you tell? Measure the waddle of all the seals, multiply each by itself and add them up: that is the inertia. You can see how unhappy the seals are, and comparing the inertia can tell you which start is better.</p>
         <p>To help with this, try <strong>k-means<span class="plus">++</span></strong> start. It can still get unlucky, but it works more consistently!</p>
       </div>
     </section>

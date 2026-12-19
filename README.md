@@ -2,6 +2,8 @@
 
 An explorable explainer about k-means clustering, told with seals and zookeepers by Thorben Che Koch. I built this because I am passionate about Machine learning and I love seals!
 
+Live site: https://kmeans-explorable-web.vercel.app/
+
 - `web/` is the website: plain HTML, CSS and JavaScript, no build step.
   - `main.js` draws the canvases and handles the controls
   - `kmeans.py` does the maths. It runs in the browser with Pyodide

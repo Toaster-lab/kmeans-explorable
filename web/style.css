@@ -147,7 +147,6 @@ footer {
 }
 footer p { margin: 0 0 6px; }
 
-.small-note { display: none; }
 
 @media (max-width: 1180px) {
   .lab { grid-template-columns: minmax(0, 620px); }
@@ -155,7 +154,6 @@ footer p { margin: 0 0 6px; }
 
 @media (max-width: 899px) {
   #status { position: static; margin: 8px 16px 0; text-align: center; }
-  .small-note { display: block; margin: 0; padding: 10px 16px; background: #fef3c7; font-size: 14px; text-align: center; }
   .split { grid-template-columns: minmax(0, 560px); gap: 32px; padding: 48px 16px; min-height: 0; }
   .stage, .hero .stage { position: static; }
   .hero .text { order: -1; }

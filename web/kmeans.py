@@ -21,8 +21,8 @@ def call(op, payload):
         return json.dumps(init_means(X, p["k"], p["seed"]).tolist())
     if op == "elbow":
         models = [KMeans(k, n_init=10, random_state=0).fit(X) for k in range(1, 9)]
-        return json.dumps([{"inertia": float(m.inertia_), "C": m.cluster_centers_.tolist(),
-                            "labels": m.labels_.tolist()} for m in models])
+        return json.dumps([{"inertia": float(m.inertia_), "waddle": float(m.transform(X).min(axis=1).mean()),
+                            "C": m.cluster_centers_.tolist(), "labels": m.labels_.tolist()} for m in models])
 
     C = np.array(p["C"], dtype=float)
     if op == "step":
@@ -34,9 +34,9 @@ def call(op, payload):
     groups = [labels == j for j in range(len(C))]
     if op == "update":
         return json.dumps([(X[g].mean(axis=0) if g.any() else C[j]).tolist() for j, g in enumerate(groups)])
-    if op == "inertia":
-        return json.dumps(float(((X - C[labels]) ** 2).sum()))
+    d = np.linalg.norm(X - C[labels], axis=1)  # how far each seal has to waddle
+    if op == "score":
+        return json.dumps({"inertia": float((d ** 2).sum()), "waddle": float(d.mean())})
     if op == "waddles":  # average distance from each keeper to their own seals
-        d = np.linalg.norm(X - C[labels], axis=1)
         return json.dumps([float(d[g].mean()) if g.any() else 0 for g in groups])
     raise ValueError(op)

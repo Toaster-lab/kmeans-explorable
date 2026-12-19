@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>K-means clustering, explained with seals</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23257de0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,7 +52,6 @@
             <button data-act="waddle" class="primary">Waddle</button>
             <button data-act="shuffle">Move the keepers</button>
           </div>
-          <p class="readout">Inertia <output class="inertia">-</output></p>
           <p class="hint">You can drag a keeper. Click the sand to add a seal.</p>
         </div>
       </div>
@@ -69,12 +69,13 @@
             <button data-act="walk" class="primary">Walk</button>
             <button data-act="shuffle">New starting spots</button>
           </div>
-          <p class="readout">Inertia <output class="inertia">-</output></p>
+          <p class="readout">Average waddle: <output class="waddle">-</output></p>
+          <p class="raw">Inertia <output class="inertia">-</output></p>
         </div>
       </div>
       <div class="text">
         <h2><span>3.</span>The walk</h2>
-        <p>Each keeper walks to the middle of their seals, the mean of them! This is called the <strong>update step</strong> and how far the seals need to waddle describes <strong>inertia</strong>. The more, the worse!</p>
+        <p>Each keeper walks to the middle of their seals, the mean of them! This is called the <strong>update step</strong>. The total distance all seals have to waddle is called <strong>inertia</strong>, and lower is better.</p>
       </div>
     </section>
 
@@ -95,13 +96,16 @@
             <button data-act="reset">Reset</button>
             <button data-act="beach">New beach</button>
           </div>
-          <p class="readout">Iteration <output class="iteration">0</output> Inertia <output class="inertia">-</output></p>
+          <p class="readout">Iteration <output class="iteration">0</output> Average waddle: <output class="waddle">-</output></p>
+          <p class="raw">Inertia <output class="inertia">-</output></p>
           <p class="message" aria-live="polite"></p>
           <p class="hint">Click the sand to add a seal.</p>
         </div>
         <div class="original">
           <p>Here is my own Python code for this, just with dots instead of seals!</p>
-          <pre><code>import matplotlib.pyplot as plt
+          <div class="code-box">
+            <button type="button" class="copy">Copy</button>
+<pre><code class="language-python">import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.datasets import make_blobs
 
@@ -118,6 +122,8 @@ for step in range(15):
     plt.pause(0.7)
 
 plt.show()</code></pre>
+          </div>
+          <p class="code-link"><a href="https://github.com/Toaster-lab/kmeans-explorable/blob/main/python/kmeans.py">See this file on GitHub</a></p>
         </div>
       </div>
     </section>
@@ -132,7 +138,8 @@ plt.show()</code></pre>
             <button data-act="step" class="primary">Step</button>
             <button data-act="run">Run to the end</button>
           </div>
-          <p class="readout">Iteration <output class="iteration">0</output> Inertia <output class="inertia">-</output></p>
+          <p class="readout">Iteration <output class="iteration">0</output> Average waddle: <output class="waddle">-</output></p>
+          <p class="raw">Inertia <output class="inertia">-</output></p>
           <p class="message" aria-live="polite"></p>
         </div>
       </div>
@@ -148,7 +155,8 @@ plt.show()</code></pre>
       <div class="stage">
         <div class="demo" id="demo-elbow">
           <canvas aria-label="The best grouping found for the chosen number of keepers"></canvas>
-          <p class="readout">Keepers <output class="k-out">4</output> Inertia <output class="inertia">-</output></p>
+          <p class="readout">Keepers <output class="k-out">4</output> Average waddle: <output class="waddle">-</output></p>
+          <p class="raw">Inertia <output class="inertia">-</output></p>
           <div class="controls"><button data-act="beach">New beach</button></div>
         </div>
       </div>
@@ -192,6 +200,7 @@ plt.show()</code></pre>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

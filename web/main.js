@@ -251,6 +251,11 @@ function drawKeeper(ctx, x, y, scale, color) {
 
 const $ = (root, sel) => root.querySelector(sel);
 const format = (v) => (v == null ? "-" : Math.round(v).toLocaleString("en-GB"));
+const steps = (v) => `${Math.round(v)} ${Math.round(v) === 1 ? "step" : "steps"}`;
+const showScore = (root, score) => {
+  $(root, ".waddle").textContent = score ? steps(score.waddle) : "-";
+  $(root, ".inertia").textContent = format(score?.inertia);
+};
 const demoRoot = (id) => document.getElementById("demo-" + id);
 const onClick = (root, act, fn) => $(root, `[data-act="${act}"]`).addEventListener("click", fn);
 
@@ -282,9 +287,9 @@ class Runner {
   }
 
   show() {
-    const it = $(this.root, ".iteration"), score = $(this.root, ".inertia");
+    const it = $(this.root, ".iteration");
     if (it) it.textContent = this.iteration;
-    if (score) score.textContent = format(this.score);
+    if ($(this.root, ".inertia")) showScore(this.root, this.score);
   }
 
   // Put keepers on the beach. `make` returns their positions.
@@ -307,7 +312,7 @@ class Runner {
     const data = { X: beach.X, C: beach.C };
     const labels = py("assign", data);
     const next = py("step", data);
-    const score = py("inertia", { X: beach.X, C: next, labels });
+    const score = py("score", { X: beach.X, C: next, labels });
     const switched = labels.filter((l, i) => l !== beach.labels[i]).length;
     const moved = Math.max(...next.map((c, j) => Math.hypot(c[0] - beach.C[j][0], c[1] - beach.C[j][1])));
     const token = beach.token;
@@ -365,13 +370,9 @@ function keepersDemo() {
 function assignDemo() {
   const root = demoRoot("assign");
   let on = false; // have the seals waddled yet?
-  const score = () => {
-    $(root, ".inertia").textContent = on ? format(py("inertia", { X: beach.X, C: beach.C, labels: beach.labels })) : "-";
-  };
   const refresh = () => {
     if (!on) return;
     beach.labels = py("assign", { X: beach.X, C: beach.C });
-    score();
   };
   const beach = new Beach(root, { draggable: true, onDrag: refresh, onAdd: refresh });
   beach.setSeals(randomBeach(21, 3));
@@ -380,7 +381,6 @@ function assignDemo() {
     on = false;
     beach.C = py("init", { X: beach.X, k: 3, seed: start });
     beach.clearLabels();
-    score();
   };
   onClick(root, "waddle", async () => {
     beach.cancel();
@@ -388,7 +388,6 @@ function assignDemo() {
     on = true;
     const labels = py("assign", { X: beach.X, C: beach.C });
     await beach.waddle(labels);
-    score();
   });
   onClick(root, "shuffle", () => place(nextSeed()));
   place(1);
@@ -397,7 +396,7 @@ function assignDemo() {
 function updateDemo() {
   const root = demoRoot("update");
   const score = () => {
-    $(root, ".inertia").textContent = format(py("inertia", { X: beach.X, C: beach.C, labels: beach.labels }));
+    showScore(root, py("score", { X: beach.X, C: beach.C, labels: beach.labels }));
   };
   const beach = new Beach(root, {
     onAdd: () => {
@@ -521,7 +520,7 @@ function elbowDemo() {
     beach.labels = beach.X.map((_, i) => r.labels[i] ?? -1);
     beach.draw();
     $(root, ".k-out").textContent = k;
-    $(root, ".inertia").textContent = format(r.inertia);
+    showScore(root, r);
     svg.querySelectorAll(".point").forEach((g, i) => g.classList.toggle("selected", i === k - 1));
   }
 
@@ -574,6 +573,21 @@ function elbowDemo() {
 
 // ---------- page ----------
 
+function codeBlock() {
+  const code = document.querySelector(".original code");
+  const button = document.querySelector(".copy");
+  window.hljs?.highlightElement(code); // stays plain text if the CDN is unreachable
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Copy failed";
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  });
+}
+
 function markActiveParagraph() {
   const observer = new IntersectionObserver(
     (entries) => entries.forEach((e) => e.target.classList.toggle("active", e.isIntersecting)),
@@ -584,9 +598,10 @@ function markActiveParagraph() {
 
 async function main() {
   const status = document.getElementById("status");
-  const buttons = document.querySelectorAll("button, input");
+  const buttons = document.querySelectorAll("button:not(.copy), input");
   buttons.forEach((b) => (b.disabled = true));
   markActiveParagraph();
+  codeBlock();
   introDemo(); // needs no Python, so the beach shows right away
 
   try {

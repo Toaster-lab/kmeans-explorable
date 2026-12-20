@@ -63,16 +63,6 @@ a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; 
 .hero .stage { position: static; align-self: center; }
 
 .text > p, .text > figure { position: relative; }
-.text > p.active::before {
-  content: "";
-  position: absolute;
-  left: -32px;
-  top: -6px;
-  bottom: -6px;
-  width: 14px;
-  background: var(--bar);
-  border-radius: 4px;
-}
 
 .demo { width: 100%; max-width: 560px; margin: 0 auto; }
 canvas {
@@ -158,6 +148,5 @@ footer p { margin: 0 0 6px; }
   .stage, .hero .stage { position: static; }
   .hero .text { order: -1; }
   .full-algorithm { padding: 48px 16px; }
-  .text > p.active::before { display: none; }
   h1 { font-size: 40px; }
 }
